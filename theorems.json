@@ -284,9 +284,9 @@
     },
     {
       "name": "SpaceflightMath.bdot_never_stops_polar",
-      "file": "SpaceflightMath/Bdot.lean",
+      "file": "SpaceflightMath/BdotInclined.lean",
       "role": "main result",
-      "statement": "Full B-dot law on a circular polar orbit with angular rate n in a dipole field: for every 0 <= nu < 1.5*n and every time s there is a time t >= s at which the Euclidean length of omega(t) is at least nu. The law never brings the spacecraft to rest, for any gain k > 0 and any inertia matrix.",
+      "statement": "Full B-dot law on a circular polar orbit with angular rate n in a dipole field: for every 0 <= nu < 1.8*n and every time s there is a time t >= s at which the Euclidean length of omega(t) is at least nu. The law never brings the spacecraft to rest, for any gain k > 0 and any inertia matrix.",
       "definitions_used": [
         "SpaceflightMath.IsBdotMotion",
         "SpaceflightMath.polarDipoleField"
@@ -358,6 +358,75 @@
       "statement": "Solutions of an ODE, locally Lipschitz in the state, on all intervals [0, N] give a solution on [0, infinity).",
       "definitions_used": [],
       "topic": "magnetic detumbling"
+    },
+    {
+      "name": "SpaceflightMath.bdot_residual_bound_turning",
+      "file": "SpaceflightMath/BdotInclined.lean",
+      "role": "main result",
+      "statement": "Full B-dot law m = -k dB/dt in any field whose direction keeps changing (IsTurningField): for a symmetric positive definite inertia matrix and k > 0 there are C > 0 and rho > 0, independent of the motion, with |omega(t)|^2 <= C*(exp(-rho*t)*|omega(0)|^2 + 1) for all t >= 0. The proof is by contradiction and gives no values for C and rho.",
+      "definitions_used": [
+        "SpaceflightMath.IsBdotMotion",
+        "SpaceflightMath.IsTurningField",
+        "SpaceflightMath.PositiveDefinite"
+      ],
+      "topic": "magnetic detumbling"
+    },
+    {
+      "name": "SpaceflightMath.bdot_residual_bound_inclined",
+      "file": "SpaceflightMath/BdotInclined.lean",
+      "role": "main result",
+      "statement": "Full B-dot law on every circular orbit that is not equatorial, in a dipole field: there is a bound Omega, the same for all initial states, such that every motion eventually satisfies |omega(t)| <= Omega.",
+      "definitions_used": [
+        "SpaceflightMath.IsBdotMotion",
+        "SpaceflightMath.dipoleField",
+        "SpaceflightMath.PositiveDefinite"
+      ],
+      "topic": "magnetic detumbling"
+    },
+    {
+      "name": "SpaceflightMath.bdot_never_stops_inclined",
+      "file": "SpaceflightMath/BdotInclined.lean",
+      "role": "main result",
+      "statement": "Full B-dot law on a circular orbit with inclination i and angular rate n in a dipole field: for every nu >= 0 with nu < 9*sin(i)^2/(2 + 3*sin(i)^2)*n and every time s there is a time t >= s at which the Euclidean length of omega(t) is at least nu. This holds for any gain k > 0 and any inertia matrix.",
+      "definitions_used": [
+        "SpaceflightMath.IsBdotMotion",
+        "SpaceflightMath.dipoleField"
+      ],
+      "topic": "magnetic detumbling"
+    },
+    {
+      "name": "SpaceflightMath.exists_bdot_motion_dipole",
+      "file": "SpaceflightMath/BdotInclined.lean",
+      "role": "main result",
+      "statement": "Full B-dot law, dipole field, circular orbit with any inclination: from every initial state there is a motion defined for all t >= 0.",
+      "definitions_used": [
+        "SpaceflightMath.IsBdotMotion",
+        "SpaceflightMath.dipoleField",
+        "SpaceflightMath.PositiveDefinite"
+      ],
+      "topic": "magnetic detumbling"
+    },
+    {
+      "name": "SpaceflightMath.isTurningField_dipole",
+      "file": "SpaceflightMath/BdotInclined.lean",
+      "role": "supporting",
+      "statement": "The dipole field on every circular orbit that is not equatorial satisfies IsTurningField.",
+      "definitions_used": [
+        "SpaceflightMath.IsTurningField",
+        "SpaceflightMath.dipoleField"
+      ],
+      "topic": "magnetic detumbling"
+    },
+    {
+      "name": "SpaceflightMath.exists_fast_decay",
+      "file": "SpaceflightMath/FastDecay.lean",
+      "role": "supporting",
+      "statement": "Rigid body with the torque k (omega x B - beta) x B, bounded disturbance beta, field with changing direction: above some energy every motion loses a fixed fraction of its energy in every time window of fixed length.",
+      "definitions_used": [
+        "SpaceflightMath.IsDampedMotion",
+        "SpaceflightMath.PositiveDefinite"
+      ],
+      "topic": "magnetic detumbling"
     }
   ],
   "definitions_files": {
@@ -385,10 +454,10 @@
       "convergence rate"
     ],
     "magnetic detumbling": [
-      "the exact B-dot law m = -k dB/dt outside fields that sweep (SweepsWith): for inclined orbits other than polar ones no residual bound is proved",
+      "practical values for the residual rate: on polar orbits the proved upper bound is far from sharp, on other inclined orbits only its existence is proved",
       "equatorial orbits: convergence can fail there, see detumbling_fails_equatorial_orbit",
       "elliptic orbits, orbit precession, rotation of the tilted geomagnetic dipole with the Earth, and higher field harmonics",
-      "practical size of the constants: the residual bound and the decay rate are explicit in the proof but far from sharp, and no rate is proved for inclined orbits that are not polar",
+      "rate of convergence to zero of the simplified law m = k (omega x B) on inclined orbits that are not polar; it can be slow near the equator",
       "magnetic residual dipole, eddy currents and hysteresis"
     ]
   }

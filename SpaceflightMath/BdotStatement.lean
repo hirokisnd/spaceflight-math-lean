@@ -4,8 +4,8 @@ import SpaceflightMath.InclinedOrbitStatement
 # The B-dot law: definitions
 
 This file, together with `SpaceflightMath.DetumblingStatement`, contains everything a human has to
-read in order to know what the theorems in `SpaceflightMath.Bdot` and
-`SpaceflightMath.BdotExistence` say.
+read in order to know what the theorems in `SpaceflightMath.Bdot`, `SpaceflightMath.BdotInclined`
+and `SpaceflightMath.BdotExistence` say.
 -/
 
 open Matrix Set
@@ -39,5 +39,20 @@ structure SweepsWith (M c D T : ℝ) (b : ℝ → Vec3) : Prop where
   nonvanishing : ∀ t, 0 ≤ t → c ≤ b t ⬝ᵥ b t
   /-- The field crosses every plane in every window of length `T`. -/
   sweeps : ∀ s, 0 ≤ s → ∀ h : Vec3, ∃ t ∈ Icc s (s + T), b t ⬝ᵥ h = 0
+
+/-- A field whose direction keeps changing: it is differentiable with bounded derivative, bounded,
+bounded away from zero, and in every time window of some fixed length `T` there are two times at
+which its values have a cross product of size at least `κ > 0`.  This is weaker than sweeping. -/
+structure IsTurningField (b : ℝ → Vec3) : Prop where
+  /-- The field is differentiable with bounded derivative. -/
+  smooth : ∃ (b' : ℝ → Vec3) (D : ℝ),
+    ∀ t, 0 ≤ t → HasDerivWithinAt b (b' t) (Ici 0) t ∧ ‖b' t‖ ≤ D
+  /-- The field strength is bounded. -/
+  bounded : ∃ M, ∀ t, 0 ≤ t → ‖b t‖ ≤ M
+  /-- The field strength is bounded away from zero. -/
+  nonvanishing : ∃ c, 0 < c ∧ ∀ t, 0 ≤ t → c ≤ b t ⬝ᵥ b t
+  /-- The direction changes in every window. -/
+  turns : ∃ T κ, 0 ≤ T ∧ 0 < κ ∧ ∀ s, 0 ≤ s →
+    ∃ t₁ ∈ Icc s (s + T), ∃ t₂ ∈ Icc s (s + T), κ ≤ ‖b t₁ ⨯₃ b t₂‖
 
 end SpaceflightMath

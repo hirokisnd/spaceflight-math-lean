@@ -132,3 +132,27 @@ ones. Run with `lake env lean Audit.lean`.
 /-- info: 'SpaceflightMath.exists_global_of_forall_nat' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms SpaceflightMath.exists_global_of_forall_nat
+
+/-- info: 'SpaceflightMath.bdot_residual_bound_turning' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SpaceflightMath.bdot_residual_bound_turning
+
+/-- info: 'SpaceflightMath.bdot_residual_bound_inclined' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SpaceflightMath.bdot_residual_bound_inclined
+
+/-- info: 'SpaceflightMath.bdot_never_stops_inclined' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SpaceflightMath.bdot_never_stops_inclined
+
+/-- info: 'SpaceflightMath.exists_bdot_motion_dipole' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SpaceflightMath.exists_bdot_motion_dipole
+
+/-- info: 'SpaceflightMath.isTurningField_dipole' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SpaceflightMath.isTurningField_dipole
+
+/-- info: 'SpaceflightMath.exists_fast_decay' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SpaceflightMath.exists_fast_decay

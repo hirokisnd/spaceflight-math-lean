@@ -14,3 +14,6 @@ import SpaceflightMath.BdotStatement
 import SpaceflightMath.BdotDecay
 import SpaceflightMath.Bdot
 import SpaceflightMath.BdotExistence
+import SpaceflightMath.FastRotation
+import SpaceflightMath.FastDecay
+import SpaceflightMath.BdotInclined

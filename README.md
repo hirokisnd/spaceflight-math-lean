@@ -33,11 +33,11 @@ A machine-readable index of all theorems is in [`theorems.json`](theorems.json).
 
 実際によく使われるBドット則は `m = -k dB/dt` です（`B` は機体から見た磁場）。上の `m = k (ω × B)` は、ここから軌道運動による磁場の変化を省いたものです。省かない場合について、次を証明しました。
 
-1. **残る回転には上限がある** (`bdot_residual_bound`, `bdot_residual_bound_polar`): 磁場の向きが十分に動き続けるなら、初めの回転がどれだけ速くても、指数関数的に、初期状態によらない上限以下まで減ります。極軌道はこの条件を満たします。
-2. **完全には止まらない** (`bdot_never_stops_polar`): 極軌道では、角速度の大きさは、軌道を回る角速度の1.5倍より小さいどんな値も、何度でも上回ります。制御の強さや衛星の質量分布を変えても、これは避けられません。
-3. **そのような運動は必ず存在する** (`exists_bdot_motion`, `exists_bdot_motion_polar`)。
+1. **残る回転には上限がある** (`bdot_residual_bound_inclined`): 赤道上以外のすべての円軌道で、初めの回転がどれだけ速くても、初期状態によらない上限以下まで減ります。もとになる定理 (`bdot_residual_bound_turning`) は、双極子に限らず、磁場の向きが変わり続けるすべての場合に成り立ちます。
+2. **完全には止まらない** (`bdot_never_stops_inclined`, `bdot_never_stops_polar`): 角速度の大きさは、軌道を回る角速度の `9 sin²i / (2 + 3 sin²i)` 倍（`i` は軌道の傾き、極軌道なら1.8倍）より小さいどんな値も、何度でも上回ります。制御の強さや衛星の質量分布を変えても、これは避けられません。
+3. **そのような運動は必ず存在する** (`exists_bdot_motion`, `exists_bdot_motion_dipole`)。
 
-参考として、極軌道の数値計算5例では、残った回転は軌道角速度の約1.5倍から2.6倍でした。これは証明ではありません。証明した上限の定数は、これよりずっと大きい粗い値です。
+参考として、極軌道の数値計算5例では、残った回転は軌道角速度の約1.5倍から2.6倍でした。これは証明ではありません。極軌道では上限の大きさも式で評価しています (`bdot_residual_bound`) が、これよりずっと大きい粗い値です。ほかの傾いた軌道では、上限があることだけを証明しており、値は出していません。
 
 ### 人が確かめる箇所
 
@@ -52,7 +52,7 @@ A machine-readable index of all theorems is in [`theorems.json`](theorems.json).
 
 理想化した剛体モデルについての定理です。トルクの上限、センサーの誤差や遅れ、離散時間の制御、外乱、柔軟構造、ホイールの角運動量、姿勢制御の収束の速さ、動く目標の追尾は扱っていません。目標姿勢へ遠回りする場合があること（unwinding）も排除していません。実機の安全性を保証するものではありません。
 
-省略のないBドット則の上限は、極軌道以外の傾いた軌道では証明していません。楕円軌道、地球の自転による磁軸の動き、双極子以外の磁場成分も扱っていません。極軌道以外では、止まるまでの速さは証明していません。赤道に近い軌道では非常に長くなることがあります。
+省略のないBドット則について、残る回転の実用的な値は証明していません。楕円軌道、地球の自転による磁軸の動き、双極子以外の磁場成分も扱っていません。省いた則が極軌道以外で止まるまでの速さも証明していません。赤道に近い軌道では非常に長くなることがあります。
 
 ## English
 
@@ -80,11 +80,11 @@ theorem attitude_control_converges
 
 **Topic 2, continued: the full B-dot law** `m = -k dB/dt`, where `B` is the field in body coordinates. The law `m = k (ω × B)` above neglects the change of the field along the orbit. Without this simplification:
 
-1. `bdot_residual_bound`: in a sweeping field whose rate of change is at most `D`, `‖ω(t)‖² ≤ C (exp(-ρ t) ‖ω(0)‖² + D²)` with `C` and `ρ` independent of the motion. For polar orbits, `bdot_residual_bound_polar` gives an eventual bound that is the same for all initial states.
-2. `bdot_never_stops_polar`: on a polar orbit with angular rate `n`, the angular speed keeps returning above every value smaller than `1.5 n`, for every gain and every inertia matrix.
-3. `exists_bdot_motion`, `exists_bdot_motion_polar`: motions exist for all `t ≥ 0` from every initial state.
+1. `bdot_residual_bound_inclined`: in a dipole field, on every circular orbit that is not equatorial, the angular velocity eventually stays below a bound that is the same for all initial states. The underlying theorem `bdot_residual_bound_turning` holds for every field whose direction keeps changing.
+2. `bdot_never_stops_inclined`, `bdot_never_stops_polar`: with orbital rate `n` and inclination `i`, the angular speed keeps returning above every value smaller than `9 sin² i / (2 + 3 sin² i) · n` (`1.8 n` on polar orbits), for every gain and every inertia matrix.
+3. `exists_bdot_motion`, `exists_bdot_motion_dipole`: motions exist for all `t ≥ 0` from every initial state.
 
-For orientation only: in five numerical runs on polar orbits the remaining rate was about 1.5 to 2.6 times `n`. This is not a proof, and the proved upper constants are much larger.
+For orientation only: in five numerical runs on polar orbits the remaining rate was about 1.5 to 2.6 times `n`. This is not a proof. For polar orbits the upper bound has explicit constants in its proof (`bdot_residual_bound`: `‖ω(t)‖² ≤ C (exp(-ρ t) ‖ω(0)‖² + D²)` when the field changes at most at the rate `D`), but they are much larger. For other inclined orbits only the existence of the bound is proved, without a value.
 
 ```lean
 theorem detumbling_converges_inclined_orbit
@@ -101,7 +101,7 @@ Only the definitions in `SpaceflightMath/Statement.lean`, `SpaceflightMath/Detum
 
 Actuator saturation, sensor noise or delay, sampled control, disturbance torques, flexible modes, wheel momentum, convergence rates for attitude control, and moving targets. Unwinding (reaching the target by the long way round) is not excluded. This is a theorem about an idealised model, not a safety certificate for flight hardware.
 
-For the full B-dot law, no residual bound is proved on inclined orbits other than polar ones. Elliptic orbits, the rotation of the tilted geomagnetic dipole with the Earth, and higher field harmonics are not covered either. No rate of convergence is proved for inclined orbits other than polar ones; near the equator it can be very slow.
+For the full B-dot law, no practical value for the residual rate is proved. Elliptic orbits, the rotation of the tilted geomagnetic dipole with the Earth, and higher field harmonics are not covered either. No rate of convergence to zero is proved for the simplified law on inclined orbits other than polar ones; near the equator it can be very slow.
 
 ### Method
 
@@ -109,7 +109,7 @@ The energy `k (|ε|² + (1-η)²) + ½ ω·Jω` decreases at rate `ω·Dω`. Two
 
 For detumbling in a sweeping field, the energy decreases at rate `k |ω × B|²`, so `ω × B → 0` and the torque vanishes. The angular momentum is then almost constant in inertial space over each window. When the field is orthogonal to it, `ω` is almost parallel to `B` and the energy `½ ω·Jω` must be small.
 
-For the exponential rate and the full B-dot law, the same window argument is made quantitative: over one window the energy shrinks by a fixed factor, up to a multiple of `D²`. The lower bound follows from the momentum component along the orbit normal, which would decrease without limit if the rotation stayed slow.
+For the exponential rate and the full B-dot law on polar orbits, the same window argument is made quantitative: over one window the energy shrinks by a fixed factor, up to a multiple of `D²`. The lower bound follows from the momentum component along the orbit normal, which would decrease without limit if the rotation stayed slow. For the upper bound on other orbits, a fast rotation that loses almost no energy must have `ω` nearly parallel to the field; then `Rω` moves slowly, so `ω × Jω` is nearly zero and the angular momentum is nearly parallel to the field too. But the angular momentum is nearly constant and the field turns.
 
 For inclined orbits, the field is periodic, so a compactness argument gives a limit motion with constant energy (LaSalle's principle). It is a torque-free rotation with `ω` parallel to the field at all times. If its energy were nonzero, Euler's equations would turn this into a polynomial identity in `exp (2int)`, whose lowest coefficients are contradictory.
 
