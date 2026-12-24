@@ -1,0 +1,115 @@
+{
+  "project": "spaceflight-math-lean",
+  "description": "Machine-checked (Lean 4) mathematics for spaceflight. Current topic: quaternion feedback attitude control of a rigid spacecraft.",
+  "topics": [
+    "spacecraft attitude control",
+    "quaternion feedback",
+    "PD control",
+    "rigid body dynamics",
+    "Lyapunov stability",
+    "Barbalat lemma",
+    "global convergence",
+    "formal verification"
+  ],
+  "lean_toolchain": "leanprover/lean4:v4.37.1",
+  "mathlib": "v4.37.1",
+  "definitions_file": "SpaceflightMath/Statement.lean",
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "not_covered": [
+    "actuator saturation",
+    "sensor noise, bias or delay",
+    "sampled (discrete-time) control",
+    "external disturbance torque",
+    "flexible modes or fuel slosh",
+    "reaction wheel momentum",
+    "convergence rate",
+    "tracking of a moving target attitude"
+  ],
+  "theorems": [
+    {
+      "name": "SpaceflightMath.attitude_control_converges",
+      "file": "SpaceflightMath/AttitudeControl.lean",
+      "role": "main result",
+      "statement": "For any symmetric positive definite inertia matrix J, any k > 0 and any positive definite damping matrix D (not necessarily symmetric), every motion of the rigid body under u = -k*eps - D*omega, from any initial attitude and any initial angular velocity, satisfies omega(t) -> 0 and rotationMatrix(eta(t), eps(t)) -> identity as t -> infinity.",
+      "definitions_used": [
+        "SpaceflightMath.IsControlledMotion",
+        "SpaceflightMath.PositiveDefinite",
+        "SpaceflightMath.rotationMatrix"
+      ]
+    },
+    {
+      "name": "SpaceflightMath.exists_controlled_motion",
+      "file": "SpaceflightMath/Existence.lean",
+      "role": "main result",
+      "statement": "Under the same assumptions, for every initial angular velocity and every initial unit quaternion there is a motion of the closed loop defined for all t >= 0. The convergence theorem is therefore never vacuous.",
+      "definitions_used": [
+        "SpaceflightMath.IsControlledMotion",
+        "SpaceflightMath.PositiveDefinite"
+      ]
+    },
+    {
+      "name": "SpaceflightMath.IsControlledMotion.energy_antitone",
+      "file": "SpaceflightMath/AttitudeControl.lean",
+      "role": "supporting",
+      "statement": "The energy k*(|eps|^2 + (1-eta)^2) + (1/2) omega.J.omega never increases along a motion with t >= 0.",
+      "definitions_used": [
+        "SpaceflightMath.energy"
+      ]
+    },
+    {
+      "name": "SpaceflightMath.IsControlledMotion.unit_forever",
+      "file": "SpaceflightMath/AttitudeControl.lean",
+      "role": "supporting",
+      "statement": "The attitude quaternion keeps unit norm for all t >= 0.",
+      "definitions_used": []
+    },
+    {
+      "name": "SpaceflightMath.IsControlledMotion.hasDeriv_rotationMatrix",
+      "file": "SpaceflightMath/Conventions.lean",
+      "role": "convention check",
+      "statement": "The quaternion kinematics are equivalent to the matrix form R' = R * skew(omega), so omega is the angular velocity in body coordinates.",
+      "definitions_used": [
+        "SpaceflightMath.skew"
+      ]
+    },
+    {
+      "name": "SpaceflightMath.rotationMatrix_mul_transpose",
+      "file": "SpaceflightMath/Conventions.lean",
+      "role": "convention check",
+      "statement": "The rotation matrix of a unit quaternion is orthogonal.",
+      "definitions_used": []
+    },
+    {
+      "name": "SpaceflightMath.det_rotationMatrix",
+      "file": "SpaceflightMath/Conventions.lean",
+      "role": "convention check",
+      "statement": "The rotation matrix of a unit quaternion has determinant 1.",
+      "definitions_used": []
+    },
+    {
+      "name": "SpaceflightMath.skew_mulVec",
+      "file": "SpaceflightMath/Conventions.lean",
+      "role": "convention check",
+      "statement": "skew(x) * v is the cross product of x and v.",
+      "definitions_used": []
+    },
+    {
+      "name": "SpaceflightMath.barbalat",
+      "file": "SpaceflightMath/AttitudeControl.lean",
+      "role": "reusable lemma",
+      "statement": "If f converges, f' = g1 + g2 on [0, infinity), g1 -> 0 and g2 is Lipschitz, then g2 -> 0.",
+      "definitions_used": []
+    },
+    {
+      "name": "SpaceflightMath.exists_global_solution",
+      "file": "SpaceflightMath/Existence.lean",
+      "role": "reusable lemma",
+      "statement": "A bounded, globally Lipschitz autonomous vector field on a real Banach space has solutions on [0, infinity) from every initial point.",
+      "definitions_used": []
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+import SpaceflightMath
+
+/-!
+Fails to compile if a theorem listed here uses `sorry` or any axiom other than the three standard
+ones. Run with `lake env lean Audit.lean`.
+-/
+
+/-- info: 'SpaceflightMath.attitude_control_converges' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SpaceflightMath.attitude_control_converges
+
+/-- info: 'SpaceflightMath.exists_controlled_motion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SpaceflightMath.exists_controlled_motion
+
+/-- info: 'SpaceflightMath.IsControlledMotion.energy_antitone' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SpaceflightMath.IsControlledMotion.energy_antitone
+
+/-- info: 'SpaceflightMath.IsControlledMotion.unit_forever' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SpaceflightMath.IsControlledMotion.unit_forever
+
+/-- info: 'SpaceflightMath.IsControlledMotion.hasDeriv_rotationMatrix' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SpaceflightMath.IsControlledMotion.hasDeriv_rotationMatrix
+
+/-- info: 'SpaceflightMath.rotationMatrix_mul_transpose' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SpaceflightMath.rotationMatrix_mul_transpose
+
+/-- info: 'SpaceflightMath.det_rotationMatrix' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SpaceflightMath.det_rotationMatrix
+
+/-- info: 'SpaceflightMath.skew_mulVec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SpaceflightMath.skew_mulVec
+
+/-- info: 'SpaceflightMath.barbalat' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SpaceflightMath.barbalat
+
+/-- info: 'SpaceflightMath.exists_global_solution' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SpaceflightMath.exists_global_solution
+
