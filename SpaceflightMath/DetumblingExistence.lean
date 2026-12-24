@@ -66,17 +66,14 @@ lemma contDiff_detumblingField (J : Matrix (Fin 3) (Fin 3) ℝ) (k : ℝ) :
         | exact h2 _
         | exact (h2 _).neg
 
-/-- **Existence for all times.** From every initial angular velocity `ω₀` and every initial
-orthogonal matrix `R₀` there is a detumbling motion defined for all `t ≥ 0`. -/
-theorem exists_detumbling_motion {J : Matrix (Fin 3) (Fin 3) ℝ} {k : ℝ} {b : ℝ → Vec3}
-    (hJsymm : J.IsSymm) (hJ : PositiveDefinite J) (hk : 0 ≤ k) (hb : IsSweepingField b)
+/-- Existence for all times in any continuous and bounded field. -/
+theorem exists_detumbling_motion_of_bounded {J : Matrix (Fin 3) (Fin 3) ℝ} {k : ℝ} {b : ℝ → Vec3}
+    (hJsymm : J.IsSymm) (hJ : PositiveDefinite J) (hk : 0 ≤ k)
+    (hbc : ContinuousOn b (Ici 0)) {M₀ : ℝ} (hM₀ : ∀ t, 0 ≤ t → ‖b t‖ ≤ M₀)
     (ω₀ : Vec3) (R₀ : Matrix (Fin 3) (Fin 3) ℝ) (h₀ : R₀ * R₀ᵀ = 1) :
     ∃ (ω : ℝ → Vec3) (R : ℝ → Matrix (Fin 3) (Fin 3) ℝ),
       IsDetumblingMotion J k b ω R ∧ ω 0 = ω₀ ∧ R 0 = R₀ := by
   obtain ⟨j, hj, hjb⟩ := hJ.exists_lower_bound
-  obtain ⟨b', C, hb'⟩ := hb.smooth
-  obtain ⟨M₀, hM₀⟩ := hb.bounded
-  have hbc : ContinuousOn b (Ici 0) := fun t ht => (hb' t ht).1.continuousWithinAt
   set V₀ := 1 / 2 * (ω₀ ⬝ᵥ (J *ᵥ ω₀)) with hV₀
   have hVlow : ∀ w : Vec3, j / 2 * ‖w‖ ^ 2 ≤ 1 / 2 * (w ⬝ᵥ (J *ᵥ w)) := fun w => by
     have h1 := hjb w
@@ -151,5 +148,17 @@ theorem exists_detumbling_motion {J : Matrix (Fin 3) (Fin 3) ℝ} {k : ℝ} {b :
   · simpa [hc1 t ht] using h1 t ht
   · simpa [hc1 t ht] using h2 t ht i l
   · rw [hR0]; exact h₀
+
+/-- **Existence for all times.** From every initial angular velocity `ω₀` and every initial
+orthogonal matrix `R₀` there is a detumbling motion defined for all `t ≥ 0`. -/
+theorem exists_detumbling_motion {J : Matrix (Fin 3) (Fin 3) ℝ} {k : ℝ} {b : ℝ → Vec3}
+    (hJsymm : J.IsSymm) (hJ : PositiveDefinite J) (hk : 0 ≤ k) (hb : IsSweepingField b)
+    (ω₀ : Vec3) (R₀ : Matrix (Fin 3) (Fin 3) ℝ) (h₀ : R₀ * R₀ᵀ = 1) :
+    ∃ (ω : ℝ → Vec3) (R : ℝ → Matrix (Fin 3) (Fin 3) ℝ),
+      IsDetumblingMotion J k b ω R ∧ ω 0 = ω₀ ∧ R 0 = R₀ := by
+  obtain ⟨b', C, hb'⟩ := hb.smooth
+  obtain ⟨M₀, hM₀⟩ := hb.bounded
+  exact exists_detumbling_motion_of_bounded hJsymm hJ hk
+    (fun t ht => (hb' t ht).1.continuousWithinAt) hM₀ ω₀ R₀ h₀
 
 end SpaceflightMath

@@ -13,7 +13,9 @@
     "magnetic detumbling",
     "B-dot control",
     "magnetorquer",
-    "polar orbit dipole field"
+    "polar orbit dipole field",
+    "inclined orbit",
+    "LaSalle invariance principle"
   ],
   "lean_toolchain": "leanprover/lean4:v4.37.1",
   "mathlib": "v4.37.1",
@@ -188,11 +190,81 @@
       "statement": "A bounded time-dependent vector field on a real Banach space that is Lipschitz in the state uniformly in time and continuous in time has solutions on [0, infinity).",
       "definitions_used": [],
       "topic": "general"
+    },
+    {
+      "name": "SpaceflightMath.detumbling_converges_inclined_orbit",
+      "file": "SpaceflightMath/InclinedOrbit.lean",
+      "role": "main result",
+      "statement": "On a circular orbit in a dipole field with any inclination i such that sin i is nonzero (every non-equatorial inclination), under m = k (omega x B) with k > 0, the angular velocity of every motion tends to zero, for every symmetric positive definite inertia matrix and every initial state.",
+      "definitions_used": [
+        "SpaceflightMath.IsDetumblingMotion",
+        "SpaceflightMath.PositiveDefinite",
+        "SpaceflightMath.dipoleField"
+      ],
+      "topic": "magnetic detumbling"
+    },
+    {
+      "name": "SpaceflightMath.exists_detumbling_motion_dipole",
+      "file": "SpaceflightMath/InclinedOrbit.lean",
+      "role": "main result",
+      "statement": "On every circular orbit in a dipole field, from every initial angular velocity and orthogonal attitude matrix there is a detumbling motion for all t >= 0.",
+      "definitions_used": [
+        "SpaceflightMath.IsDetumblingMotion",
+        "SpaceflightMath.PositiveDefinite",
+        "SpaceflightMath.dipoleField"
+      ],
+      "topic": "magnetic detumbling"
+    },
+    {
+      "name": "SpaceflightMath.detumbling_fails_equatorial_orbit",
+      "file": "SpaceflightMath/InclinedOrbit.lean",
+      "role": "main result",
+      "statement": "Counterexample: on the equatorial orbit (inclination 0), a spacecraft with inertia matrix 1 has a motion under the same law whose angular velocity does not tend to zero. The condition sin i != 0 cannot be dropped.",
+      "definitions_used": [
+        "SpaceflightMath.IsDetumblingMotion",
+        "SpaceflightMath.dipoleField"
+      ],
+      "topic": "magnetic detumbling"
+    },
+    {
+      "name": "SpaceflightMath.dipoleField_polar",
+      "file": "SpaceflightMath/InclinedOrbit.lean",
+      "role": "convention check",
+      "statement": "For inclination pi/2 the inclined-orbit field equals the polar-orbit field.",
+      "definitions_used": [
+        "SpaceflightMath.dipoleField",
+        "SpaceflightMath.polarDipoleField"
+      ],
+      "topic": "magnetic detumbling"
+    },
+    {
+      "name": "SpaceflightMath.exists_limit_motion",
+      "file": "SpaceflightMath/LimitMotion.lean",
+      "role": "supporting",
+      "statement": "In a continuous, bounded, periodic field, every detumbling motion has a limit motion that solves the same equations with constant energy equal to the limit energy (compactness step of LaSalle's invariance principle).",
+      "definitions_used": [
+        "SpaceflightMath.IsDetumblingMotion"
+      ],
+      "topic": "magnetic detumbling"
+    },
+    {
+      "name": "SpaceflightMath.no_free_rotation_along_field",
+      "file": "SpaceflightMath/FreeRotation.lean",
+      "role": "supporting",
+      "statement": "A torque-free rigid-body rotation with nonzero energy cannot keep its angular velocity parallel to a dipole field on an inclined orbit (stated as a scalar relation in principal axes).",
+      "definitions_used": [],
+      "topic": "magnetic detumbling"
     }
   ],
   "definitions_files": {
-    "attitude control": "SpaceflightMath/Statement.lean",
-    "magnetic detumbling": "SpaceflightMath/DetumblingStatement.lean"
+    "attitude control": [
+      "SpaceflightMath/Statement.lean"
+    ],
+    "magnetic detumbling": [
+      "SpaceflightMath/Statement.lean",
+      "SpaceflightMath/DetumblingStatement.lean",
+      "SpaceflightMath/InclinedOrbitStatement.lean"
+    ]
   },
   "not_covered": {
     "all": [
@@ -209,7 +281,9 @@
     ],
     "magnetic detumbling": [
       "the exact B-dot law m = -k dB/dt, which also contains the inertial change of the field and leaves a small residual rotation",
-      "non-polar orbits: in an ideal dipole field the component along the orbit normal is constant and nonzero, so the sweeping condition fails; the theorem then makes no claim",
+      "equatorial orbits: convergence can fail there, see detumbling_fails_equatorial_orbit",
+      "elliptic orbits, orbit precession, rotation of the tilted geomagnetic dipole with the Earth, and higher field harmonics",
+      "rate of convergence, which is not bounded by the theorem and can be slow near the equator",
       "magnetic residual dipole, eddy currents and hysteresis"
     ]
   }

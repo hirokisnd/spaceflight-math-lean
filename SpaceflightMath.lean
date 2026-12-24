@@ -6,3 +6,7 @@ import SpaceflightMath.DetumblingStatement
 import SpaceflightMath.Detumbling
 import SpaceflightMath.PolarOrbit
 import SpaceflightMath.DetumblingExistence
+import SpaceflightMath.LimitMotion
+import SpaceflightMath.FreeRotation
+import SpaceflightMath.InclinedOrbitStatement
+import SpaceflightMath.InclinedOrbit

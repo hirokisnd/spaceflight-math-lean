@@ -73,3 +73,27 @@ ones. Run with `lake env lean Audit.lean`.
 #guard_msgs in
 #print axioms SpaceflightMath.exists_global_solution_time
 
+/-- info: 'SpaceflightMath.detumbling_converges_inclined_orbit' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SpaceflightMath.detumbling_converges_inclined_orbit
+
+/-- info: 'SpaceflightMath.exists_detumbling_motion_dipole' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SpaceflightMath.exists_detumbling_motion_dipole
+
+/-- info: 'SpaceflightMath.detumbling_fails_equatorial_orbit' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SpaceflightMath.detumbling_fails_equatorial_orbit
+
+/-- info: 'SpaceflightMath.dipoleField_polar' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SpaceflightMath.dipoleField_polar
+
+/-- info: 'SpaceflightMath.exists_limit_motion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SpaceflightMath.exists_limit_motion
+
+/-- info: 'SpaceflightMath.no_free_rotation_along_field' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SpaceflightMath.no_free_rotation_along_field
+
