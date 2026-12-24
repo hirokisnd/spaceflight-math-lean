@@ -1,6 +1,6 @@
 {
   "project": "spaceflight-math-lean",
-  "description": "Machine-checked (Lean 4) mathematics for spaceflight. Current topic: quaternion feedback attitude control of a rigid spacecraft.",
+  "description": "Machine-checked (Lean 4) mathematics for spaceflight. Current topics: quaternion feedback attitude control and magnetic (B-dot type) detumbling of a rigid spacecraft.",
   "topics": [
     "spacecraft attitude control",
     "quaternion feedback",
@@ -9,25 +9,18 @@
     "Lyapunov stability",
     "Barbalat lemma",
     "global convergence",
-    "formal verification"
+    "formal verification",
+    "magnetic detumbling",
+    "B-dot control",
+    "magnetorquer",
+    "polar orbit dipole field"
   ],
   "lean_toolchain": "leanprover/lean4:v4.37.1",
   "mathlib": "v4.37.1",
-  "definitions_file": "SpaceflightMath/Statement.lean",
   "allowed_axioms": [
     "propext",
     "Classical.choice",
     "Quot.sound"
-  ],
-  "not_covered": [
-    "actuator saturation",
-    "sensor noise, bias or delay",
-    "sampled (discrete-time) control",
-    "external disturbance torque",
-    "flexible modes or fuel slosh",
-    "reaction wheel momentum",
-    "convergence rate",
-    "tracking of a moving target attitude"
   ],
   "theorems": [
     {
@@ -39,7 +32,8 @@
         "SpaceflightMath.IsControlledMotion",
         "SpaceflightMath.PositiveDefinite",
         "SpaceflightMath.rotationMatrix"
-      ]
+      ],
+      "topic": "attitude control"
     },
     {
       "name": "SpaceflightMath.exists_controlled_motion",
@@ -49,7 +43,8 @@
       "definitions_used": [
         "SpaceflightMath.IsControlledMotion",
         "SpaceflightMath.PositiveDefinite"
-      ]
+      ],
+      "topic": "attitude control"
     },
     {
       "name": "SpaceflightMath.IsControlledMotion.energy_antitone",
@@ -58,14 +53,16 @@
       "statement": "The energy k*(|eps|^2 + (1-eta)^2) + (1/2) omega.J.omega never increases along a motion with t >= 0.",
       "definitions_used": [
         "SpaceflightMath.energy"
-      ]
+      ],
+      "topic": "attitude control"
     },
     {
       "name": "SpaceflightMath.IsControlledMotion.unit_forever",
       "file": "SpaceflightMath/AttitudeControl.lean",
       "role": "supporting",
       "statement": "The attitude quaternion keeps unit norm for all t >= 0.",
-      "definitions_used": []
+      "definitions_used": [],
+      "topic": "attitude control"
     },
     {
       "name": "SpaceflightMath.IsControlledMotion.hasDeriv_rotationMatrix",
@@ -74,42 +71,146 @@
       "statement": "The quaternion kinematics are equivalent to the matrix form R' = R * skew(omega), so omega is the angular velocity in body coordinates.",
       "definitions_used": [
         "SpaceflightMath.skew"
-      ]
+      ],
+      "topic": "attitude control"
     },
     {
       "name": "SpaceflightMath.rotationMatrix_mul_transpose",
       "file": "SpaceflightMath/Conventions.lean",
       "role": "convention check",
       "statement": "The rotation matrix of a unit quaternion is orthogonal.",
-      "definitions_used": []
+      "definitions_used": [],
+      "topic": "attitude control"
     },
     {
       "name": "SpaceflightMath.det_rotationMatrix",
       "file": "SpaceflightMath/Conventions.lean",
       "role": "convention check",
       "statement": "The rotation matrix of a unit quaternion has determinant 1.",
-      "definitions_used": []
+      "definitions_used": [],
+      "topic": "attitude control"
     },
     {
       "name": "SpaceflightMath.skew_mulVec",
       "file": "SpaceflightMath/Conventions.lean",
       "role": "convention check",
       "statement": "skew(x) * v is the cross product of x and v.",
-      "definitions_used": []
+      "definitions_used": [],
+      "topic": "attitude control"
     },
     {
       "name": "SpaceflightMath.barbalat",
       "file": "SpaceflightMath/AttitudeControl.lean",
       "role": "reusable lemma",
       "statement": "If f converges, f' = g1 + g2 on [0, infinity), g1 -> 0 and g2 is Lipschitz, then g2 -> 0.",
-      "definitions_used": []
+      "definitions_used": [],
+      "topic": "general"
     },
     {
       "name": "SpaceflightMath.exists_global_solution",
       "file": "SpaceflightMath/Existence.lean",
       "role": "reusable lemma",
       "statement": "A bounded, globally Lipschitz autonomous vector field on a real Banach space has solutions on [0, infinity) from every initial point.",
-      "definitions_used": []
+      "definitions_used": [],
+      "topic": "general"
+    },
+    {
+      "name": "SpaceflightMath.detumbling_converges",
+      "file": "SpaceflightMath/Detumbling.lean",
+      "role": "main result",
+      "statement": "For any symmetric positive definite inertia matrix J and any gain k > 0, if the magnetic field along the orbit is a sweeping field, then under the dipole command m = k (omega x B) the angular velocity of every motion tends to zero, from any initial attitude and any initial angular velocity.",
+      "definitions_used": [
+        "SpaceflightMath.IsDetumblingMotion",
+        "SpaceflightMath.IsSweepingField",
+        "SpaceflightMath.PositiveDefinite"
+      ],
+      "topic": "magnetic detumbling"
+    },
+    {
+      "name": "SpaceflightMath.isSweepingField_polarDipole",
+      "file": "SpaceflightMath/PolarOrbit.lean",
+      "role": "main result",
+      "statement": "The magnetic dipole field along a circular orbit through the poles (nonzero strength, positive orbital rate) is a sweeping field.",
+      "definitions_used": [
+        "SpaceflightMath.IsSweepingField",
+        "SpaceflightMath.polarDipoleField"
+      ],
+      "topic": "magnetic detumbling"
+    },
+    {
+      "name": "SpaceflightMath.detumbling_converges_polar_orbit",
+      "file": "SpaceflightMath/PolarOrbit.lean",
+      "role": "main result",
+      "statement": "On a circular polar orbit in a dipole field, magnetic detumbling with m = k (omega x B), k > 0, brings every tumble to rest.",
+      "definitions_used": [
+        "SpaceflightMath.IsDetumblingMotion",
+        "SpaceflightMath.PositiveDefinite",
+        "SpaceflightMath.polarDipoleField"
+      ],
+      "topic": "magnetic detumbling"
+    },
+    {
+      "name": "SpaceflightMath.exists_detumbling_motion",
+      "file": "SpaceflightMath/DetumblingExistence.lean",
+      "role": "main result",
+      "statement": "For k >= 0 and a sweeping field, from every initial angular velocity and every initial orthogonal attitude matrix there is a detumbling motion defined for all t >= 0.",
+      "definitions_used": [
+        "SpaceflightMath.IsDetumblingMotion",
+        "SpaceflightMath.IsSweepingField",
+        "SpaceflightMath.PositiveDefinite"
+      ],
+      "topic": "magnetic detumbling"
+    },
+    {
+      "name": "SpaceflightMath.IsDetumblingMotion.kinetic_antitone",
+      "file": "SpaceflightMath/Detumbling.lean",
+      "role": "supporting",
+      "statement": "The rotational energy (1/2) omega.J.omega never increases under the detumbling law with k >= 0, for any magnetic field.",
+      "definitions_used": [
+        "SpaceflightMath.IsDetumblingMotion"
+      ],
+      "topic": "magnetic detumbling"
+    },
+    {
+      "name": "SpaceflightMath.IsDetumblingMotion.orthogonal_forever",
+      "file": "SpaceflightMath/Detumbling.lean",
+      "role": "supporting",
+      "statement": "The attitude matrix stays orthogonal for all t >= 0.",
+      "definitions_used": [
+        "SpaceflightMath.IsDetumblingMotion"
+      ],
+      "topic": "magnetic detumbling"
+    },
+    {
+      "name": "SpaceflightMath.exists_global_solution_time",
+      "file": "SpaceflightMath/Existence.lean",
+      "role": "reusable lemma",
+      "statement": "A bounded time-dependent vector field on a real Banach space that is Lipschitz in the state uniformly in time and continuous in time has solutions on [0, infinity).",
+      "definitions_used": [],
+      "topic": "general"
     }
-  ]
+  ],
+  "definitions_files": {
+    "attitude control": "SpaceflightMath/Statement.lean",
+    "magnetic detumbling": "SpaceflightMath/DetumblingStatement.lean"
+  },
+  "not_covered": {
+    "all": [
+      "actuator saturation",
+      "sensor noise, bias or delay",
+      "sampled (discrete-time) control",
+      "flexible modes or fuel slosh",
+      "reaction wheel momentum",
+      "convergence rate",
+      "external disturbance torque"
+    ],
+    "attitude control": [
+      "tracking of a moving target attitude"
+    ],
+    "magnetic detumbling": [
+      "the exact B-dot law m = -k dB/dt, which also contains the inertial change of the field and leaves a small residual rotation",
+      "non-polar orbits: in an ideal dipole field the component along the orbit normal is constant and nonzero, so the sweeping condition fails; the theorem then makes no claim",
+      "magnetic residual dipole, eddy currents and hysteresis"
+    ]
+  }
 }

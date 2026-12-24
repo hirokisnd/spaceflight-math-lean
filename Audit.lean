@@ -45,3 +45,31 @@ ones. Run with `lake env lean Audit.lean`.
 #guard_msgs in
 #print axioms SpaceflightMath.exists_global_solution
 
+/-- info: 'SpaceflightMath.detumbling_converges' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SpaceflightMath.detumbling_converges
+
+/-- info: 'SpaceflightMath.isSweepingField_polarDipole' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SpaceflightMath.isSweepingField_polarDipole
+
+/-- info: 'SpaceflightMath.detumbling_converges_polar_orbit' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SpaceflightMath.detumbling_converges_polar_orbit
+
+/-- info: 'SpaceflightMath.exists_detumbling_motion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SpaceflightMath.exists_detumbling_motion
+
+/-- info: 'SpaceflightMath.IsDetumblingMotion.kinetic_antitone' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SpaceflightMath.IsDetumblingMotion.kinetic_antitone
+
+/-- info: 'SpaceflightMath.IsDetumblingMotion.orthogonal_forever' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SpaceflightMath.IsDetumblingMotion.orthogonal_forever
+
+/-- info: 'SpaceflightMath.exists_global_solution_time' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SpaceflightMath.exists_global_solution_time
+

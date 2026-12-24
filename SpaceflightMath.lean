@@ -2,3 +2,7 @@ import SpaceflightMath.Statement
 import SpaceflightMath.AttitudeControl
 import SpaceflightMath.Conventions
 import SpaceflightMath.Existence
+import SpaceflightMath.DetumblingStatement
+import SpaceflightMath.Detumbling
+import SpaceflightMath.PolarOrbit
+import SpaceflightMath.DetumblingExistence

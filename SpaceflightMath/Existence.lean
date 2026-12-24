@@ -18,19 +18,21 @@ open scoped NNReal
 
 namespace SpaceflightMath
 
-/-- A bounded, globally Lipschitz autonomous vector field has solutions on `[0, ∞)`. -/
-theorem exists_global_solution {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [CompleteSpace E] {G : E → E} {K M : ℝ≥0} (hG : LipschitzWith K G) (hM : ∀ x, ‖G x‖ ≤ M)
-    (x₀ : E) :
-    ∃ α : ℝ → E, α 0 = x₀ ∧ ∀ t, 0 ≤ t → HasDerivWithinAt α (G (α t)) (Ici 0) t := by
+/-- A bounded, time-dependent vector field that is Lipschitz in the state, uniformly in time, and
+continuous in time has solutions on `[0, ∞)`. -/
+theorem exists_global_solution_time {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [CompleteSpace E] {G : ℝ → E → E} {K M : ℝ≥0}
+    (hG : ∀ t, LipschitzWith K (G t)) (hc : ∀ x, ContinuousOn (fun t => G t x) (Ici 0))
+    (hM : ∀ t x, ‖G t x‖ ≤ M) (x₀ : E) :
+    ∃ α : ℝ → E, α 0 = x₀ ∧ ∀ t, 0 ≤ t → HasDerivWithinAt α (G t (α t)) (Ici 0) t := by
   have hloc : ∀ n : ℕ, ∃ α : ℝ → E, α 0 = x₀ ∧
-      ∀ t ∈ Icc (0 : ℝ) n, HasDerivWithinAt α (G (α t)) (Icc 0 (n : ℝ)) t := by
+      ∀ t ∈ Icc (0 : ℝ) n, HasDerivWithinAt α (G t (α t)) (Icc 0 (n : ℝ)) t := by
     intro n
     have h0 : (0 : ℝ) ∈ Icc (0 : ℝ) n := ⟨le_rfl, n.cast_nonneg⟩
-    have hP : IsPicardLindelof (fun _ => G) (⟨0, h0⟩ : Icc (0 : ℝ) n) x₀ (M * n) 0 M K :=
-      { lipschitzOnWith := fun _ _ => hG.lipschitzOnWith
-        continuousOn := fun _ _ => continuousOn_const
-        norm_le := fun _ _ x _ => hM x
+    have hP : IsPicardLindelof G (⟨0, h0⟩ : Icc (0 : ℝ) n) x₀ (M * n) 0 M K :=
+      { lipschitzOnWith := fun t _ => (hG t).lipschitzOnWith
+        continuousOn := fun x _ => (hc x).mono Icc_subset_Ici_self
+        norm_le := fun t _ x _ => hM t x
         mul_max_le := by simp }
     exact hP.exists_eq_forall_mem_Icc_hasDerivWithinAt₀
   choose α hα0 hα using hloc
@@ -39,13 +41,13 @@ theorem exists_global_solution {E : Type*} [NormedAddCommGroup E] [NormedSpace �
     intro m n hmn
     have hmn' : (m : ℝ) ≤ n := by exact_mod_cast hmn
     have key : ∀ p : ℕ, m ≤ p → ∀ t ∈ Ico (0 : ℝ) m,
-        HasDerivWithinAt (α p) (G (α p t)) (Ici t) t := by
+        HasDerivWithinAt (α p) (G t (α p t)) (Ici t) t := by
       intro p hp t ht
       have hp' : (m : ℝ) ≤ p := by exact_mod_cast hp
       refine (hα p t ⟨ht.1, ht.2.le.trans hp'⟩).mono_of_mem_nhdsWithin ?_
       refine mem_of_superset (Icc_mem_nhdsGE (ht.2.trans_le hp')) (Icc_subset_Icc_left ht.1)
-    refine ODE_solution_unique_of_mem_Icc_right (v := fun _ => G) (s := fun _ => univ) (K := K)
-      (fun _ _ => hG.lipschitzOnWith) ?_ (key m le_rfl) (fun _ _ => mem_univ _) ?_ (key n hmn)
+    refine ODE_solution_unique_of_mem_Icc_right (v := G) (s := fun _ => univ) (K := K)
+      (fun t _ => (hG t).lipschitzOnWith) ?_ (key m le_rfl) (fun _ _ => mem_univ _) ?_ (key n hmn)
       (fun _ _ => mem_univ _) (by rw [hα0, hα0])
     · exact fun t ht => (hα m t ht).continuousWithinAt
     · exact fun t ht => ((hα n t ⟨ht.1, ht.2.trans hmn'⟩).continuousWithinAt).mono
@@ -64,6 +66,14 @@ theorem exists_global_solution {E : Type*} [NormedAddCommGroup E] [NormedSpace �
   rw [← hceil N t ⟨ht, htN.le⟩] at hd
   refine hd.congr_of_eventuallyEq ?_ (hceil N t ⟨ht, htN.le⟩)
   filter_upwards [hmem] with s hs using hceil N s hs
+
+/-- A bounded, globally Lipschitz autonomous vector field has solutions on `[0, ∞)`. -/
+theorem exists_global_solution {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [CompleteSpace E] {G : E → E} {K M : ℝ≥0} (hG : LipschitzWith K G) (hM : ∀ x, ‖G x‖ ≤ M)
+    (x₀ : E) :
+    ∃ α : ℝ → E, α 0 = x₀ ∧ ∀ t, 0 ≤ t → HasDerivWithinAt α (G (α t)) (Ici 0) t :=
+  exists_global_solution_time (G := fun _ => G) (fun _ => hG) (fun _ => continuousOn_const)
+    (fun _ => hM) x₀
 
 /-- State space: angular velocity, scalar part, vector part. -/
 abbrev State := Vec3 × ℝ × Vec3
