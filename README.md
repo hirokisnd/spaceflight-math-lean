@@ -39,9 +39,19 @@ A machine-readable index of all theorems is in [`theorems.json`](theorems.json).
 
 参考として、極軌道の数値計算5例では、残った回転は軌道角速度の約1.5倍から2.6倍でした。これは証明ではありません。極軌道では上限の大きさも式で評価しています (`bdot_residual_bound`) が、これよりずっと大きい粗い値です。ほかの傾いた軌道では、上限があることだけを証明しており、値は出していません。
 
+**テーマ3: 重力傾斜安定（燃料も電力も使わない姿勢安定）**
+
+円軌道の衛星では、地球に近い側がわずかに強く引かれます。この弱い力だけで、衛星の向きを保てます。慣性モーメントを `I₁ < I₂ < I₃` とし、最小の軸を地球の方向、最大の軸を軌道面に垂直に向けた姿勢を考えます。
+
+1. **小さなゆれは小さいまま** (`gravity_gradient_stable`): この姿勢の近くから始めれば、いつまでも近くにとどまります。線形近似ではなく、元の運動方程式についての結論です。
+2. **ゆれ幅の具体的な式** (`gravity_gradient_bounds`): 初めの余分なエネルギーから、すべての時刻でのゆれの上限が計算できます。
+3. **ひっくり返らない条件** (`gravity_gradient_no_flip`): 余分なエネルギーが `(3/2) n² (I₂ - I₁)` 未満なら、地球に向けた軸は決して反転しません（`n` は軌道を回る角速度）。
+4. **条件を外すと反転する** (`gravity_gradient_unstable`): `I₂ < I₁` なら、つり合いのいくらでも近くから始まって半回転してしまう運動があります。
+5. **そのような運動は必ず存在する** (`exists_gravity_gradient_motion`)。
+
 ### 人が確かめる箇所
 
-証明の正しさは Lean が判定します。人が読む必要があるのは、定義と定理の文だけです。テーマ2では [`SpaceflightMath/DetumblingStatement.lean`](SpaceflightMath/DetumblingStatement.lean)、[`SpaceflightMath/InclinedOrbitStatement.lean`](SpaceflightMath/InclinedOrbitStatement.lean)、[`SpaceflightMath/BdotStatement.lean`](SpaceflightMath/BdotStatement.lean)、上に挙げた定理の文です。テーマ1では次の2か所です。
+証明の正しさは Lean が判定します。人が読む必要があるのは、定義と定理の文だけです。テーマ2では [`SpaceflightMath/DetumblingStatement.lean`](SpaceflightMath/DetumblingStatement.lean)、[`SpaceflightMath/InclinedOrbitStatement.lean`](SpaceflightMath/InclinedOrbitStatement.lean)、[`SpaceflightMath/BdotStatement.lean`](SpaceflightMath/BdotStatement.lean)、上に挙げた定理の文です。テーマ3では [`SpaceflightMath/GravityGradientStatement.lean`](SpaceflightMath/GravityGradientStatement.lean) と定理の文です。テーマ1では次の2か所です。
 
 - [`SpaceflightMath/Statement.lean`](SpaceflightMath/Statement.lean): 運動方程式と用語の定義（約50行、証明なし）
 - [`SpaceflightMath/AttitudeControl.lean`](SpaceflightMath/AttitudeControl.lean) の `attitude_control_converges` と、[`SpaceflightMath/Existence.lean`](SpaceflightMath/Existence.lean) の `exists_controlled_motion` の、`:=` より前の部分
@@ -53,6 +63,8 @@ A machine-readable index of all theorems is in [`theorems.json`](theorems.json).
 理想化した剛体モデルについての定理です。トルクの上限、センサーの誤差や遅れ、離散時間の制御、外乱、柔軟構造、ホイールの角運動量、姿勢制御の収束の速さ、動く目標の追尾は扱っていません。目標姿勢へ遠回りする場合があること（unwinding）も排除していません。実機の安全性を保証するものではありません。
 
 省略のないBドット則について、残る回転の実用的な値は証明していません。楕円軌道、地球の自転による磁軸の動き、双極子以外の磁場成分も扱っていません。省いた則が極軌道以外で止まるまでの速さも証明していません。赤道に近い軌道では非常に長くなることがあります。
+
+テーマ3は、円軌道と重力の傾きによるトルクだけを考えています。空気抵抗、太陽光、磁気のトルクは含みません。ゆれが時間とともに減ることは主張していません。
 
 ## English
 
@@ -93,15 +105,25 @@ theorem detumbling_converges_inclined_orbit
     Tendsto ω atTop (𝓝 0)
 ```
 
+**Topic 3: gravity-gradient stabilisation.** A rigid spacecraft on a circular orbit with rate `n`, principal moments of inertia `I₁, I₂, I₃` and the torque `3 n² r × J r`. The rest state has axis 1 radial and axis 3 along the orbit normal.
+
+1. `gravity_gradient_stable`: if `I₁ < I₂ < I₃`, the rest state is Lyapunov stable for the full nonlinear equations.
+2. `gravity_gradient_bounds`: explicit bounds of all deviations for all times, from the initial excess energy.
+3. `gravity_gradient_no_flip`: with excess energy below `(3/2) n² (I₂ - I₁)` the radial axis never turns over; below `(1/2) n² (I₃ - I₂)` the third axis never leaves its side of the orbit plane.
+4. `gravity_gradient_unstable`: if `I₂ < I₁`, motions that start arbitrarily close to the rest state turn over by half a turn (explicit solution).
+5. `exists_gravity_gradient_motion`: motions exist for all `t ≥ 0` from every initial state.
+
 ### What a human has to check
 
-Only the definitions in `SpaceflightMath/Statement.lean`, `SpaceflightMath/DetumblingStatement.lean`, `SpaceflightMath/InclinedOrbitStatement.lean` and `SpaceflightMath/BdotStatement.lean`, and the statements of the main theorems. Sign conventions are cross-checked by the theorems in `SpaceflightMath/Conventions.lean`, in particular `R' = R [ω]ₓ`.
+Only the definitions in `SpaceflightMath/Statement.lean`, `SpaceflightMath/DetumblingStatement.lean`, `SpaceflightMath/InclinedOrbitStatement.lean`, `SpaceflightMath/BdotStatement.lean` and `SpaceflightMath/GravityGradientStatement.lean`, and the statements of the main theorems. Sign conventions are cross-checked by the theorems in `SpaceflightMath/Conventions.lean`, in particular `R' = R [ω]ₓ`.
 
 ### What is not covered
 
 Actuator saturation, sensor noise or delay, sampled control, disturbance torques, flexible modes, wheel momentum, convergence rates for attitude control, and moving targets. Unwinding (reaching the target by the long way round) is not excluded. This is a theorem about an idealised model, not a safety certificate for flight hardware.
 
 For the full B-dot law, no practical value for the residual rate is proved. Elliptic orbits, the rotation of the tilted geomagnetic dipole with the Earth, and higher field harmonics are not covered either. No rate of convergence to zero is proved for the simplified law on inclined orbits other than polar ones; near the equator it can be very slow.
+
+For gravity-gradient stabilisation, only circular orbits and the gravity-gradient torque are considered: no air drag, sunlight or magnetic torque. The oscillation is bounded, but no decay is claimed. The second stable region of the linearised equations is not covered.
 
 ### Method
 
@@ -112,6 +134,8 @@ For detumbling in a sweeping field, the energy decreases at rate `k |ω × B|²`
 For the exponential rate and the full B-dot law on polar orbits, the same window argument is made quantitative: over one window the energy shrinks by a fixed factor, up to a multiple of `D²`. The lower bound follows from the momentum component along the orbit normal, which would decrease without limit if the rotation stayed slow. For the upper bound on other orbits, a fast rotation that loses almost no energy must have `ω` nearly parallel to the field; then `Rω` moves slowly, so `ω × Jω` is nearly zero and the angular momentum is nearly parallel to the field too. But the angular momentum is nearly constant and the field turns.
 
 For inclined orbits, the field is periodic, so a compactness argument gives a limit motion with constant energy (LaSalle's principle). It is a torque-free rotation with `ω` parallel to the field at all times. If its energy were nonzero, Euler's equations would turn this into a polynomial identity in `exp (2int)`, whose lowest coefficients are contradictory.
+
+For gravity-gradient stabilisation, the excess energy in the orbiting frame is constant and has a strict minimum at the rest state.
 
 ### Background
 

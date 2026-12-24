@@ -17,3 +17,6 @@ import SpaceflightMath.BdotExistence
 import SpaceflightMath.FastRotation
 import SpaceflightMath.FastDecay
 import SpaceflightMath.BdotInclined
+import SpaceflightMath.GravityGradientStatement
+import SpaceflightMath.GravityGradient
+import SpaceflightMath.GravityGradientExistence

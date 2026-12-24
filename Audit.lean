@@ -156,3 +156,27 @@ ones. Run with `lake env lean Audit.lean`.
 /-- info: 'SpaceflightMath.exists_fast_decay' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms SpaceflightMath.exists_fast_decay
+
+/-- info: 'SpaceflightMath.gravity_gradient_stable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SpaceflightMath.gravity_gradient_stable
+
+/-- info: 'SpaceflightMath.gravity_gradient_bounds' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SpaceflightMath.gravity_gradient_bounds
+
+/-- info: 'SpaceflightMath.gravity_gradient_no_flip' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SpaceflightMath.gravity_gradient_no_flip
+
+/-- info: 'SpaceflightMath.gravity_gradient_unstable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SpaceflightMath.gravity_gradient_unstable
+
+/-- info: 'SpaceflightMath.exists_gravity_gradient_motion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SpaceflightMath.exists_gravity_gradient_motion
+
+/-- info: 'SpaceflightMath.IsGravityGradientMotion.excess_conserved' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SpaceflightMath.IsGravityGradientMotion.excess_conserved

@@ -272,7 +272,7 @@ theorem bdot_never_stops_inclined (hk : 0 < k) {μ n i ν : ℝ} (hμ : μ ≠ 0
     rw [dotProduct_zero, add_zero, hE t ht, ← mulVec_mulVec, skew_mulVec, ← mulVec_add,
       ← add_assoc, add_neg_cancel, zero_add, e1, e0, mulVec_smul, mulVec_sub, mulVec_sub,
       mulVec_smul, mulVec_smul, hRB, mulVec_bodyField_cross, bodyField_dot_self (hO t ht),
-      det_of_kinematics h.attitude ht, ← hddef]
+      det_of_kinematics (c := fun _ => 1) (by simpa using h.attitude) ht, ← hddef]
     simp only [smul_dotProduct, sub_dotProduct, smul_eq_mul, hg']
     linear_combination (-k * ((dipoleRate μ n i t ⨯₃ b t) ⬝ᵥ e)) * hd2
   -- a comparison function

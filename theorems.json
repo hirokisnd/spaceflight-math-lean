@@ -1,6 +1,6 @@
 {
   "project": "spaceflight-math-lean",
-  "description": "Machine-checked (Lean 4) mathematics for spaceflight. Current topics: quaternion feedback attitude control and magnetic (B-dot type) detumbling of a rigid spacecraft.",
+  "description": "Machine-checked (Lean 4) mathematics for spaceflight. Current topics: quaternion feedback attitude control, magnetic (B-dot type) detumbling and gravity-gradient stabilisation of a rigid spacecraft.",
   "topics": [
     "spacecraft attitude control",
     "quaternion feedback",
@@ -18,7 +18,11 @@
     "LaSalle invariance principle",
     "residual angular rate",
     "ultimate boundedness",
-    "exponential convergence"
+    "exponential convergence",
+    "gravity gradient",
+    "passive attitude stabilization",
+    "Lyapunov stability of relative equilibrium",
+    "libration"
   ],
   "lean_toolchain": "leanprover/lean4:v4.37.1",
   "mathlib": "v4.37.1",
@@ -427,6 +431,84 @@
         "SpaceflightMath.PositiveDefinite"
       ],
       "topic": "magnetic detumbling"
+    },
+    {
+      "name": "SpaceflightMath.gravity_gradient_stable",
+      "file": "SpaceflightMath/GravityGradient.lean",
+      "role": "main result",
+      "statement": "Rigid spacecraft on a circular orbit, principal moments of inertia 0 < I1 < I2 < I3, only torque 3 n^2 r x J r. For every eps > 0 there is delta > 0 such that a motion that starts within delta of the attitude with axis 1 radial and axis 3 along the orbit normal, at rest in the orbiting frame, stays within eps of it for all t >= 0. Full nonlinear equations.",
+      "definitions_used": [
+        "SpaceflightMath.IsGravityGradientMotion",
+        "SpaceflightMath.relativeRate",
+        "SpaceflightMath.bodyRadial",
+        "SpaceflightMath.bodyNormal"
+      ],
+      "topic": "gravity-gradient stabilisation"
+    },
+    {
+      "name": "SpaceflightMath.gravity_gradient_bounds",
+      "file": "SpaceflightMath/GravityGradient.lean",
+      "role": "main result",
+      "statement": "With the initial excess energy E and 0 < I1 < I2 < I3: for all t >= 0, r_2^2 <= 2E/(3 n^2 (I2-I1)), r_3^2 <= 2E/(3 n^2 (I3-I1)), o_1^2 <= 2E/(n^2 (I3-I1)), o_2^2 <= 2E/(n^2 (I3-I2)), w_i^2 <= 2E/I_i, where r is the radial direction, o the orbit normal and w the relative angular velocity, all in body axes.",
+      "definitions_used": [
+        "SpaceflightMath.IsGravityGradientMotion",
+        "SpaceflightMath.excessEnergy",
+        "SpaceflightMath.relativeRate",
+        "SpaceflightMath.bodyRadial",
+        "SpaceflightMath.bodyNormal"
+      ],
+      "topic": "gravity-gradient stabilisation"
+    },
+    {
+      "name": "SpaceflightMath.gravity_gradient_no_flip",
+      "file": "SpaceflightMath/GravityGradient.lean",
+      "role": "main result",
+      "statement": "If the excess energy is below (3/2) n^2 (I2-I1), the first axis never turns over; if it is below (1/2) n^2 (I3-I2), the third axis never leaves its side of the orbit plane.",
+      "definitions_used": [
+        "SpaceflightMath.IsGravityGradientMotion",
+        "SpaceflightMath.excessEnergy",
+        "SpaceflightMath.relativeRate",
+        "SpaceflightMath.bodyRadial",
+        "SpaceflightMath.bodyNormal"
+      ],
+      "topic": "gravity-gradient stabilisation"
+    },
+    {
+      "name": "SpaceflightMath.gravity_gradient_unstable",
+      "file": "SpaceflightMath/GravityGradient.lean",
+      "role": "main result",
+      "statement": "If I2 < I1 (inertia about the radial axis larger than about the flight direction), for every delta > 0 there is an explicit motion that starts within delta of the same rest state and tends to the attitude turned over by half a turn.",
+      "definitions_used": [
+        "SpaceflightMath.IsGravityGradientMotion",
+        "SpaceflightMath.relativeRate",
+        "SpaceflightMath.bodyRadial",
+        "SpaceflightMath.bodyNormal"
+      ],
+      "topic": "gravity-gradient stabilisation"
+    },
+    {
+      "name": "SpaceflightMath.exists_gravity_gradient_motion",
+      "file": "SpaceflightMath/GravityGradientExistence.lean",
+      "role": "main result",
+      "statement": "From every initial angular velocity and every initial rotation there is a gravity-gradient motion for all t >= 0 (positive moments of inertia, any order).",
+      "definitions_used": [
+        "SpaceflightMath.IsGravityGradientMotion"
+      ],
+      "topic": "gravity-gradient stabilisation"
+    },
+    {
+      "name": "SpaceflightMath.IsGravityGradientMotion.excess_conserved",
+      "file": "SpaceflightMath/GravityGradient.lean",
+      "role": "supporting",
+      "statement": "The excess energy (Jacobi-type integral) is constant along every gravity-gradient motion.",
+      "definitions_used": [
+        "SpaceflightMath.IsGravityGradientMotion",
+        "SpaceflightMath.excessEnergy",
+        "SpaceflightMath.relativeRate",
+        "SpaceflightMath.bodyRadial",
+        "SpaceflightMath.bodyNormal"
+      ],
+      "topic": "gravity-gradient stabilisation"
     }
   ],
   "definitions_files": {
@@ -438,6 +520,11 @@
       "SpaceflightMath/DetumblingStatement.lean",
       "SpaceflightMath/InclinedOrbitStatement.lean",
       "SpaceflightMath/BdotStatement.lean"
+    ],
+    "gravity-gradient stabilisation": [
+      "SpaceflightMath/Statement.lean",
+      "SpaceflightMath/DetumblingStatement.lean",
+      "SpaceflightMath/GravityGradientStatement.lean"
     ]
   },
   "not_covered": {
@@ -459,6 +546,13 @@
       "elliptic orbits, orbit precession, rotation of the tilted geomagnetic dipole with the Earth, and higher field harmonics",
       "rate of convergence to zero of the simplified law m = k (omega x B) on inclined orbits that are not polar; it can be slow near the equator",
       "magnetic residual dipole, eddy currents and hysteresis"
+    ],
+    "gravity-gradient stabilisation": [
+      "elliptic orbits",
+      "aerodynamic, solar and magnetic torques",
+      "damping: the oscillation stays bounded but is not shown to decay",
+      "the second stable region of the linearised equations (DeBra-Delp), which is not covered by the energy argument",
+      "higher-order terms of the gravity torque in the size of the spacecraft"
     ]
   }
 }

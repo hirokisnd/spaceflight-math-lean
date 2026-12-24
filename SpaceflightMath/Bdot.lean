@@ -105,10 +105,11 @@ theorem bdot_residual_bound_polar (hJs : J.IsSymm) (hJ : PositiveDefinite J) (hk
   refine Real.le_sqrt_of_sq_le ((h (sweepsWith_polarDipole μ hn) hm t h3).trans ?_)
   gcongr
 
-/-- The determinant of the attitude matrix is constant. -/
-lemma det_of_kinematics
+/-- The determinant of the attitude matrix is constant, also when the kinematics are run at
+speed `c`. -/
+lemma det_of_kinematics {c : ℝ → ℝ}
     (hR : ∀ t, 0 ≤ t → ∀ i l,
-      HasDerivWithinAt (fun s => R s i l) ((R t * skew (ω t)) i l) (Ici 0) t) {t : ℝ}
+      HasDerivWithinAt (fun s => R s i l) (c t * (R t * skew (ω t)) i l) (Ici 0) t) {t : ℝ}
     (ht : 0 ≤ t) : (R t).det = (R 0).det := by
   have hd : ∀ t, 0 ≤ t → HasDerivWithinAt (fun s => (R s).det) 0 (Ici 0) t := by
     intro t ht
