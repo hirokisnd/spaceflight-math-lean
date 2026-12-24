@@ -1,4 +1,5 @@
 import SpaceflightMath.Detumbling
+import SpaceflightMath.BdotStatement
 
 /-!
 # The dipole field on a circular polar orbit
@@ -13,49 +14,59 @@ open Matrix Set Filter Topology
 
 namespace SpaceflightMath
 
-/-- The field of a dipole on a circular polar orbit satisfies all the conditions. -/
-theorem isSweepingField_polarDipole {μ n : ℝ} (hμ : μ ≠ 0) (hn : 0 < n) :
-    IsSweepingField (polarDipoleField μ n) := by
+/-- The time derivative of `polarDipoleField μ n`. -/
+noncomputable def polarDipoleRate (μ n t : ℝ) : Vec3 :=
+  ![μ * (3 * n * (Real.cos (n * t) * Real.cos (n * t) - Real.sin (n * t) * Real.sin (n * t))), 0,
+    μ * (6 * n * (Real.sin (n * t) * Real.cos (n * t)))]
+
+lemma polarDipoleField_eq (μ n t : ℝ) :
+    polarDipoleField μ n t = ![μ * (3 * Real.sin (n * t) * Real.cos (n * t)), 0,
+      μ * (3 * Real.sin (n * t) * Real.sin (n * t) - 1)] := by
+  ext i
+  fin_cases i <;> simp [polarDipoleField]
+
+lemma hasDerivAt_polarDipoleField (μ n t : ℝ) :
+    HasDerivAt (polarDipoleField μ n) (polarDipoleRate μ n t) t := by
   have hnt : ∀ t : ℝ, HasDerivAt (fun t => n * t) n t := fun t => by
     simpa using (hasDerivAt_id t).const_mul n
   have hs : ∀ t : ℝ, HasDerivAt (fun t => Real.sin (n * t)) (Real.cos (n * t) * n) t :=
     fun t => (hnt t).sin
   have hco : ∀ t : ℝ, HasDerivAt (fun t => Real.cos (n * t)) (-Real.sin (n * t) * n) t :=
     fun t => (hnt t).cos
+  have hform := polarDipoleField_eq μ n
+  rw [funext hform, hasDerivAt_pi]
+  intro i
+  fin_cases i
+  · refine ((((hs t).const_mul 3).mul (hco t)).const_mul μ).congr_deriv ?_
+    simp [polarDipoleRate]
+    left
+    ring
+  · exact hasDerivAt_const _ _
+  · refine (((((hs t).const_mul 3).mul (hs t)).sub_const 1).const_mul
+      μ).congr_deriv ?_
+    simp [polarDipoleRate]
+    left
+    ring
+
+/-- The field of a dipole on a circular polar orbit satisfies all the conditions, with explicit
+constants. -/
+theorem sweepsWith_polarDipole (μ : ℝ) {n : ℝ} (hn : 0 < n) :
+    SweepsWith (|μ| * 4) (μ ^ 2) (|μ| * (6 * n)) (2 * Real.pi / n) (polarDipoleField μ n) := by
   have hs1 : ∀ t : ℝ, |Real.sin (n * t)| ≤ 1 := fun t => Real.abs_sin_le_one _
   have hc1 : ∀ t : ℝ, |Real.cos (n * t)| ≤ 1 := fun t => Real.abs_cos_le_one _
-  have hform : ∀ t, polarDipoleField μ n t = ![μ * (3 * Real.sin (n * t) * Real.cos (n * t)), 0,
-      μ * (3 * Real.sin (n * t) * Real.sin (n * t) - 1)] := by
-    intro t
-    ext i
-    fin_cases i <;> simp [polarDipoleField]
+  have hform := polarDipoleField_eq μ n
   have hprod : ∀ p q : ℝ, |p| ≤ 1 → |q| ≤ 1 → |p * q| ≤ 1 := fun p q hp hq => by
     rw [abs_mul]
     exact by
       calc |p| * |q| ≤ 1 * 1 := by gcongr
         _ = 1 := one_mul 1
-  refine ⟨⟨fun t => ![μ * (3 * n * (Real.cos (n * t) * Real.cos (n * t) -
-      Real.sin (n * t) * Real.sin (n * t))), 0,
-      μ * (6 * n * (Real.sin (n * t) * Real.cos (n * t)))], |μ| * (6 * n), fun t _ => ⟨?_, ?_⟩⟩,
-    ⟨|μ| * 4, fun t _ => ?_⟩, ⟨μ ^ 2, by positivity, fun t _ => ?_⟩,
-    ⟨2 * Real.pi / n, by positivity, fun s _ h => ?_⟩⟩
-  · rw [funext hform, hasDerivWithinAt_pi]
-    intro i
-    fin_cases i
-    · refine ((((hs t).const_mul 3).mul (hco t)).const_mul μ).hasDerivWithinAt.congr_deriv ?_
-      simp
-      left
-      ring
-    · exact hasDerivWithinAt_const _ _ _
-    · refine (((((hs t).const_mul 3).mul (hs t)).sub_const 1).const_mul
-        μ).hasDerivWithinAt.congr_deriv ?_
-      simp
-      left
-      ring
+  refine ⟨⟨polarDipoleRate μ n, fun t _ =>
+      ⟨(hasDerivAt_polarDipoleField μ n t).hasDerivWithinAt, ?_⟩⟩,
+    fun t _ => ?_, fun t _ => ?_, fun s _ h => ?_⟩
   · have p1 := abs_le.1 (hprod _ _ (hc1 t) (hc1 t))
     have p2 := abs_le.1 (hprod _ _ (hs1 t) (hs1 t))
     have p3 := abs_le.1 (hprod _ _ (hs1 t) (hc1 t))
-    rw [pi_norm_le_iff_of_nonneg (by positivity)]
+    rw [polarDipoleRate, pi_norm_le_iff_of_nonneg (by positivity)]
     intro i
     fin_cases i
     · show |μ * _| ≤ _
@@ -133,6 +144,16 @@ theorem isSweepingField_polarDipole {μ n : ℝ} (hμ : μ ≠ 0) (hn : 0 < n) :
     obtain ⟨t, ht, ht0⟩ := intermediate_value_uIcc hfc.continuousOn h0
     rw [uIcc_of_le ht₁₂] at ht
     exact ⟨t, ⟨hst₁.trans ht.1, ht.2.trans ht₂T⟩, ht0⟩
+
+lemma SweepsWith.isSweepingField {M c D T : ℝ} {b : ℝ → Vec3} (h : SweepsWith M c D T b)
+    (hc : 0 < c) (hT : 0 ≤ T) : IsSweepingField b := by
+  obtain ⟨b', hb'⟩ := h.rate
+  exact ⟨⟨b', D, hb'⟩, ⟨M, h.bounded⟩, ⟨c, hc, h.nonvanishing⟩, ⟨T, hT, h.sweeps⟩⟩
+
+/-- The field of a dipole on a circular polar orbit satisfies all the conditions. -/
+theorem isSweepingField_polarDipole {μ n : ℝ} (hμ : μ ≠ 0) (hn : 0 < n) :
+    IsSweepingField (polarDipoleField μ n) :=
+  (sweepsWith_polarDipole μ hn).isSweepingField (by positivity) (by positivity)
 
 /-- **Detumbling on a polar orbit.** In the dipole field on a circular polar orbit the angular
 velocity of every motion under `m = k (ω × B)` tends to zero. -/

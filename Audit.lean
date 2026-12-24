@@ -97,3 +97,38 @@ ones. Run with `lake env lean Audit.lean`.
 #guard_msgs in
 #print axioms SpaceflightMath.no_free_rotation_along_field
 
+/-- info: 'SpaceflightMath.bdot_residual_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SpaceflightMath.bdot_residual_bound
+
+/-- info: 'SpaceflightMath.bdot_residual_bound_polar' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SpaceflightMath.bdot_residual_bound_polar
+
+/-- info: 'SpaceflightMath.bdot_never_stops_polar' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SpaceflightMath.bdot_never_stops_polar
+
+/-- info: 'SpaceflightMath.detumbling_exponential' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SpaceflightMath.detumbling_exponential
+
+/-- info: 'SpaceflightMath.exists_bdot_motion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SpaceflightMath.exists_bdot_motion
+
+/-- info: 'SpaceflightMath.exists_bdot_motion_polar' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SpaceflightMath.exists_bdot_motion_polar
+
+/-- info: 'SpaceflightMath.sweepsWith_polarDipole' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SpaceflightMath.sweepsWith_polarDipole
+
+/-- info: 'SpaceflightMath.exists_decay' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SpaceflightMath.exists_decay
+
+/-- info: 'SpaceflightMath.exists_global_of_forall_nat' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SpaceflightMath.exists_global_of_forall_nat

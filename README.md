@@ -27,11 +27,21 @@ A machine-readable index of all theorems is in [`theorems.json`](theorems.json).
 1. **赤道上以外なら必ず止まる** (`detumbling_converges_inclined_orbit`): 軌道が赤道面から少しでも傾いた円軌道なら、どんな回転も必ず止まります。
 2. **赤道上は本当に例外** (`detumbling_fails_equatorial_orbit`): 赤道上の円軌道では、いつまでも止まらない運動の例があります。
 3. **そのような運動は必ず存在する** (`exists_detumbling_motion_dipole`)。
-4. **一般の磁場での十分条件** (`detumbling_converges`): 双極子でなくても、磁場の向きが十分に動き続けるなら止まります。極軌道はこの条件を満たします (`detumbling_converges_polar_orbit`)。
+4. **一般の磁場での十分条件** (`detumbling_converges`): 双極子でなくても、磁場の向きが十分に動き続けるなら止まります。極軌道はこの条件を満たします (`detumbling_converges_polar_orbit`)。この条件のもとでは、回転は指数関数的に減ります (`detumbling_exponential`)。
+
+**テーマ2の続き: 省略のないBドット則**
+
+実際によく使われるBドット則は `m = -k dB/dt` です（`B` は機体から見た磁場）。上の `m = k (ω × B)` は、ここから軌道運動による磁場の変化を省いたものです。省かない場合について、次を証明しました。
+
+1. **残る回転には上限がある** (`bdot_residual_bound`, `bdot_residual_bound_polar`): 磁場の向きが十分に動き続けるなら、初めの回転がどれだけ速くても、指数関数的に、初期状態によらない上限以下まで減ります。極軌道はこの条件を満たします。
+2. **完全には止まらない** (`bdot_never_stops_polar`): 極軌道では、角速度の大きさは、軌道を回る角速度の1.5倍より小さいどんな値も、何度でも上回ります。制御の強さや衛星の質量分布を変えても、これは避けられません。
+3. **そのような運動は必ず存在する** (`exists_bdot_motion`, `exists_bdot_motion_polar`)。
+
+参考として、極軌道の数値計算5例では、残った回転は軌道角速度の約1.5倍から2.6倍でした。これは証明ではありません。証明した上限の定数は、これよりずっと大きい粗い値です。
 
 ### 人が確かめる箇所
 
-証明の正しさは Lean が判定します。人が読む必要があるのは、定義と定理の文だけです。テーマ2では [`SpaceflightMath/DetumblingStatement.lean`](SpaceflightMath/DetumblingStatement.lean) と [`SpaceflightMath/InclinedOrbitStatement.lean`](SpaceflightMath/InclinedOrbitStatement.lean)、上に挙げた定理の文です。テーマ1では次の2か所です。
+証明の正しさは Lean が判定します。人が読む必要があるのは、定義と定理の文だけです。テーマ2では [`SpaceflightMath/DetumblingStatement.lean`](SpaceflightMath/DetumblingStatement.lean)、[`SpaceflightMath/InclinedOrbitStatement.lean`](SpaceflightMath/InclinedOrbitStatement.lean)、[`SpaceflightMath/BdotStatement.lean`](SpaceflightMath/BdotStatement.lean)、上に挙げた定理の文です。テーマ1では次の2か所です。
 
 - [`SpaceflightMath/Statement.lean`](SpaceflightMath/Statement.lean): 運動方程式と用語の定義（約50行、証明なし）
 - [`SpaceflightMath/AttitudeControl.lean`](SpaceflightMath/AttitudeControl.lean) の `attitude_control_converges` と、[`SpaceflightMath/Existence.lean`](SpaceflightMath/Existence.lean) の `exists_controlled_motion` の、`:=` より前の部分
@@ -40,9 +50,9 @@ A machine-readable index of all theorems is in [`theorems.json`](theorems.json).
 
 ### この定理が言っていないこと
 
-理想化した剛体モデルについての定理です。トルクの上限、センサーの誤差や遅れ、離散時間の制御、外乱、柔軟構造、ホイールの角運動量、収束の速さ、動く目標の追尾は扱っていません。目標姿勢へ遠回りする場合があること（unwinding）も排除していません。実機の安全性を保証するものではありません。
+理想化した剛体モデルについての定理です。トルクの上限、センサーの誤差や遅れ、離散時間の制御、外乱、柔軟構造、ホイールの角運動量、姿勢制御の収束の速さ、動く目標の追尾は扱っていません。目標姿勢へ遠回りする場合があること（unwinding）も排除していません。実機の安全性を保証するものではありません。
 
-テーマ2の `m = k (ω × B)` は、Bドット則 `m = -k dB/dt` から、軌道運動による磁場の変化の項を省いたものです。省かない場合は小さな回転が残りうるため、この定理の対象外です。楕円軌道、地球の自転による磁軸の動き、双極子以外の磁場成分も扱っていません。止まるまでの時間は保証しておらず、赤道に近い軌道では非常に長くなることがあります。
+省略のないBドット則の上限は、極軌道以外の傾いた軌道では証明していません。楕円軌道、地球の自転による磁軸の動き、双極子以外の磁場成分も扱っていません。極軌道以外では、止まるまでの速さは証明していません。赤道に近い軌道では非常に長くなることがあります。
 
 ## English
 
@@ -66,7 +76,15 @@ theorem attitude_control_converges
 1. `detumbling_converges_inclined_orbit`: in a dipole field, on every circular orbit that is not equatorial, `ω(t) → 0` for **every** motion.
 2. `detumbling_fails_equatorial_orbit`: on the equatorial orbit there is a motion that never slows down, so the exception is real.
 3. `exists_detumbling_motion_dipole`: a motion exists for all `t ≥ 0` from every initial state.
-4. `detumbling_converges`: a sufficient condition for general fields. If the field sweeps (within every time window of some fixed length it crosses every plane through the origin; it is also bounded, bounded away from zero, and has a bounded derivative), then `ω(t) → 0`. Polar orbits satisfy it (`detumbling_converges_polar_orbit`).
+4. `detumbling_converges`: a sufficient condition for general fields. If the field sweeps (within every time window of some fixed length it crosses every plane through the origin; it is also bounded, bounded away from zero, and has a bounded derivative), then `ω(t) → 0`. Polar orbits satisfy it (`detumbling_converges_polar_orbit`). Under this condition the decay is exponential (`detumbling_exponential`).
+
+**Topic 2, continued: the full B-dot law** `m = -k dB/dt`, where `B` is the field in body coordinates. The law `m = k (ω × B)` above neglects the change of the field along the orbit. Without this simplification:
+
+1. `bdot_residual_bound`: in a sweeping field whose rate of change is at most `D`, `‖ω(t)‖² ≤ C (exp(-ρ t) ‖ω(0)‖² + D²)` with `C` and `ρ` independent of the motion. For polar orbits, `bdot_residual_bound_polar` gives an eventual bound that is the same for all initial states.
+2. `bdot_never_stops_polar`: on a polar orbit with angular rate `n`, the angular speed keeps returning above every value smaller than `1.5 n`, for every gain and every inertia matrix.
+3. `exists_bdot_motion`, `exists_bdot_motion_polar`: motions exist for all `t ≥ 0` from every initial state.
+
+For orientation only: in five numerical runs on polar orbits the remaining rate was about 1.5 to 2.6 times `n`. This is not a proof, and the proved upper constants are much larger.
 
 ```lean
 theorem detumbling_converges_inclined_orbit
@@ -77,19 +95,21 @@ theorem detumbling_converges_inclined_orbit
 
 ### What a human has to check
 
-Only the definitions in `SpaceflightMath/Statement.lean`, `SpaceflightMath/DetumblingStatement.lean` and `SpaceflightMath/InclinedOrbitStatement.lean`, and the statements of the main theorems. Sign conventions are cross-checked by the theorems in `SpaceflightMath/Conventions.lean`, in particular `R' = R [ω]ₓ`.
+Only the definitions in `SpaceflightMath/Statement.lean`, `SpaceflightMath/DetumblingStatement.lean`, `SpaceflightMath/InclinedOrbitStatement.lean` and `SpaceflightMath/BdotStatement.lean`, and the statements of the main theorems. Sign conventions are cross-checked by the theorems in `SpaceflightMath/Conventions.lean`, in particular `R' = R [ω]ₓ`.
 
 ### What is not covered
 
-Actuator saturation, sensor noise or delay, sampled control, disturbance torques, flexible modes, wheel momentum, convergence rates and moving targets. Unwinding (reaching the target by the long way round) is not excluded. This is a theorem about an idealised model, not a safety certificate for flight hardware.
+Actuator saturation, sensor noise or delay, sampled control, disturbance torques, flexible modes, wheel momentum, convergence rates for attitude control, and moving targets. Unwinding (reaching the target by the long way round) is not excluded. This is a theorem about an idealised model, not a safety certificate for flight hardware.
 
-For detumbling, `m = k (ω × B)` is the B-dot law `m = -k dB/dt` without the term from the change of the field along the orbit. The full B-dot law can leave a small residual rotation and is not covered. Elliptic orbits, the rotation of the tilted geomagnetic dipole with the Earth, and higher field harmonics are not covered either. No rate of convergence is claimed; near the equator it can be very slow.
+For the full B-dot law, no residual bound is proved on inclined orbits other than polar ones. Elliptic orbits, the rotation of the tilted geomagnetic dipole with the Earth, and higher field harmonics are not covered either. No rate of convergence is proved for inclined orbits other than polar ones; near the equator it can be very slow.
 
 ### Method
 
 The energy `k (|ε|² + (1-η)²) + ½ ω·Jω` decreases at rate `ω·Dω`. Two applications of a Barbalat-type lemma (`barbalat`) give `ω → 0` and then `ε → 0`. Existence uses Picard–Lindelöf on a cut-off vector field; the cutoff only changes the speed along trajectories, so the energy bound shows that it is never active.
 
 For detumbling in a sweeping field, the energy decreases at rate `k |ω × B|²`, so `ω × B → 0` and the torque vanishes. The angular momentum is then almost constant in inertial space over each window. When the field is orthogonal to it, `ω` is almost parallel to `B` and the energy `½ ω·Jω` must be small.
+
+For the exponential rate and the full B-dot law, the same window argument is made quantitative: over one window the energy shrinks by a fixed factor, up to a multiple of `D²`. The lower bound follows from the momentum component along the orbit normal, which would decrease without limit if the rotation stayed slow.
 
 For inclined orbits, the field is periodic, so a compactness argument gives a limit motion with constant energy (LaSalle's principle). It is a torque-free rotation with `ω` parallel to the field at all times. If its energy were nonzero, Euler's equations would turn this into a polynomial identity in `exp (2int)`, whose lowest coefficients are contradictory.
 

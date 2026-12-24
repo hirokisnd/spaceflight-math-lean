@@ -15,7 +15,10 @@
     "magnetorquer",
     "polar orbit dipole field",
     "inclined orbit",
-    "LaSalle invariance principle"
+    "LaSalle invariance principle",
+    "residual angular rate",
+    "ultimate boundedness",
+    "exponential convergence"
   ],
   "lean_toolchain": "leanprover/lean4:v4.37.1",
   "mathlib": "v4.37.1",
@@ -254,6 +257,107 @@
       "statement": "A torque-free rigid-body rotation with nonzero energy cannot keep its angular velocity parallel to a dipole field on an inclined orbit (stated as a scalar relation in principal axes).",
       "definitions_used": [],
       "topic": "magnetic detumbling"
+    },
+    {
+      "name": "SpaceflightMath.bdot_residual_bound",
+      "file": "SpaceflightMath/Bdot.lean",
+      "role": "main result",
+      "statement": "Full B-dot law m = -k dB/dt, with B the field in body coordinates. For a symmetric positive definite inertia matrix, k > 0 and field constants M, c, D, T there are C > 0 and rho > 0 such that for every field with these constants (SweepsWith: strength at most M and at least sqrt(c), rate of change at most D, crosses every plane in every time window of length T) and every motion, |omega(t)|^2 <= C*(exp(-rho*t)*|omega(0)|^2 + D^2) for all t >= 0. |.| is the largest absolute component. C and rho do not depend on the motion; they depend on D as well, and no numerical value is claimed to be sharp.",
+      "definitions_used": [
+        "SpaceflightMath.IsBdotMotion",
+        "SpaceflightMath.SweepsWith",
+        "SpaceflightMath.PositiveDefinite"
+      ],
+      "topic": "magnetic detumbling"
+    },
+    {
+      "name": "SpaceflightMath.bdot_residual_bound_polar",
+      "file": "SpaceflightMath/Bdot.lean",
+      "role": "main result",
+      "statement": "Full B-dot law on a circular polar orbit in a dipole field: there is a bound Omega, the same for all initial states, such that every motion eventually satisfies |omega(t)| <= Omega.",
+      "definitions_used": [
+        "SpaceflightMath.IsBdotMotion",
+        "SpaceflightMath.polarDipoleField",
+        "SpaceflightMath.PositiveDefinite"
+      ],
+      "topic": "magnetic detumbling"
+    },
+    {
+      "name": "SpaceflightMath.bdot_never_stops_polar",
+      "file": "SpaceflightMath/Bdot.lean",
+      "role": "main result",
+      "statement": "Full B-dot law on a circular polar orbit with angular rate n in a dipole field: for every 0 <= nu < 1.5*n and every time s there is a time t >= s at which the Euclidean length of omega(t) is at least nu. The law never brings the spacecraft to rest, for any gain k > 0 and any inertia matrix.",
+      "definitions_used": [
+        "SpaceflightMath.IsBdotMotion",
+        "SpaceflightMath.polarDipoleField"
+      ],
+      "topic": "magnetic detumbling"
+    },
+    {
+      "name": "SpaceflightMath.detumbling_exponential",
+      "file": "SpaceflightMath/Bdot.lean",
+      "role": "main result",
+      "statement": "Law m = k (omega x B) in a field with constants M, c, D, T (SweepsWith): |omega(t)|^2 <= C*exp(-rho*t)*|omega(0)|^2 with C and rho independent of the motion.",
+      "definitions_used": [
+        "SpaceflightMath.IsDetumblingMotion",
+        "SpaceflightMath.SweepsWith",
+        "SpaceflightMath.PositiveDefinite"
+      ],
+      "topic": "magnetic detumbling"
+    },
+    {
+      "name": "SpaceflightMath.exists_bdot_motion",
+      "file": "SpaceflightMath/BdotExistence.lean",
+      "role": "main result",
+      "statement": "Full B-dot law, inertia matrix symmetric positive definite, k >= 0, field bounded with continuous and bounded derivative: from every initial angular velocity and every initial orthogonal matrix there is a motion defined for all t >= 0.",
+      "definitions_used": [
+        "SpaceflightMath.IsBdotMotion",
+        "SpaceflightMath.PositiveDefinite"
+      ],
+      "topic": "magnetic detumbling"
+    },
+    {
+      "name": "SpaceflightMath.exists_bdot_motion_polar",
+      "file": "SpaceflightMath/BdotExistence.lean",
+      "role": "main result",
+      "statement": "The same existence statement on circular polar orbits in a dipole field.",
+      "definitions_used": [
+        "SpaceflightMath.IsBdotMotion",
+        "SpaceflightMath.polarDipoleField",
+        "SpaceflightMath.PositiveDefinite"
+      ],
+      "topic": "magnetic detumbling"
+    },
+    {
+      "name": "SpaceflightMath.sweepsWith_polarDipole",
+      "file": "SpaceflightMath/PolarOrbit.lean",
+      "role": "supporting",
+      "statement": "The dipole field on a circular polar orbit satisfies SweepsWith with M = 4*|mu|, c = mu^2, D = 6*n*|mu|, T = 2*pi/n.",
+      "definitions_used": [
+        "SpaceflightMath.SweepsWith",
+        "SpaceflightMath.polarDipoleField"
+      ],
+      "topic": "magnetic detumbling"
+    },
+    {
+      "name": "SpaceflightMath.exists_decay",
+      "file": "SpaceflightMath/BdotDecay.lean",
+      "role": "supporting",
+      "statement": "Rigid body with the torque k (omega x B - beta) x B and a bounded disturbance beta: exponential decay of |omega|^2 up to a multiple of the squared disturbance bound, uniformly over all motions.",
+      "definitions_used": [
+        "SpaceflightMath.IsDampedMotion",
+        "SpaceflightMath.SweepsWith",
+        "SpaceflightMath.PositiveDefinite"
+      ],
+      "topic": "magnetic detumbling"
+    },
+    {
+      "name": "SpaceflightMath.exists_global_of_forall_nat",
+      "file": "SpaceflightMath/BdotExistence.lean",
+      "role": "supporting",
+      "statement": "Solutions of an ODE, locally Lipschitz in the state, on all intervals [0, N] give a solution on [0, infinity).",
+      "definitions_used": [],
+      "topic": "magnetic detumbling"
     }
   ],
   "definitions_files": {
@@ -263,7 +367,8 @@
     "magnetic detumbling": [
       "SpaceflightMath/Statement.lean",
       "SpaceflightMath/DetumblingStatement.lean",
-      "SpaceflightMath/InclinedOrbitStatement.lean"
+      "SpaceflightMath/InclinedOrbitStatement.lean",
+      "SpaceflightMath/BdotStatement.lean"
     ]
   },
   "not_covered": {
@@ -273,17 +378,17 @@
       "sampled (discrete-time) control",
       "flexible modes or fuel slosh",
       "reaction wheel momentum",
-      "convergence rate",
       "external disturbance torque"
     ],
     "attitude control": [
-      "tracking of a moving target attitude"
+      "tracking of a moving target attitude",
+      "convergence rate"
     ],
     "magnetic detumbling": [
-      "the exact B-dot law m = -k dB/dt, which also contains the inertial change of the field and leaves a small residual rotation",
+      "the exact B-dot law m = -k dB/dt outside fields that sweep (SweepsWith): for inclined orbits other than polar ones no residual bound is proved",
       "equatorial orbits: convergence can fail there, see detumbling_fails_equatorial_orbit",
       "elliptic orbits, orbit precession, rotation of the tilted geomagnetic dipole with the Earth, and higher field harmonics",
-      "rate of convergence, which is not bounded by the theorem and can be slow near the equator",
+      "practical size of the constants: the residual bound and the decay rate are explicit in the proof but far from sharp, and no rate is proved for inclined orbits that are not polar",
       "magnetic residual dipole, eddy currents and hysteresis"
     ]
   }

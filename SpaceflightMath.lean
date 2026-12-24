@@ -10,3 +10,7 @@ import SpaceflightMath.LimitMotion
 import SpaceflightMath.FreeRotation
 import SpaceflightMath.InclinedOrbitStatement
 import SpaceflightMath.InclinedOrbit
+import SpaceflightMath.BdotStatement
+import SpaceflightMath.BdotDecay
+import SpaceflightMath.Bdot
+import SpaceflightMath.BdotExistence
